@@ -372,7 +372,7 @@ class EvidenceRuleTests(unittest.TestCase):
                     return np.tile(np.array([[1.0, 0.0]]), (len(texts), 1))
                 return np.tile(np.array([[0.0, 1.0]]), (len(texts), 1))
 
-        with patch("services.nlp.evidence._get_embedding_model", return_value=ZeroSimilarityModel()):
+        with patch("services.nlp.semantic_retrieval._get_embedding_model", return_value=ZeroSimilarityModel()):
             retrieved, _ = _retrieve_evidence(requirements, evidence_items)
 
         retrieved_ids = [{item["id"] for item in candidates} for candidates in retrieved]
@@ -780,7 +780,7 @@ class EvidenceRuleTests(unittest.TestCase):
                     return np.tile(np.array([[1.0, 0.0]]), (len(texts), 1))
                 return np.tile(np.array([[0.0, 1.0]]), (len(texts), 1))
 
-        with patch("services.nlp.evidence._get_embedding_model", return_value=ZeroSimilarityModel()):
+        with patch("services.nlp.semantic_retrieval._get_embedding_model", return_value=ZeroSimilarityModel()):
             retrieved, _ = _retrieve_evidence(requirements, evidence_items)
 
         self.assertEqual([item["id"] for item in retrieved[0]], ["E11"])
@@ -886,7 +886,7 @@ class EvidenceRuleTests(unittest.TestCase):
         ):
             with patch("services.nlp.scoring._llm_assess_requirements", return_value={}):
                 with patch(
-                    "services.nlp.evidence._get_embedding_model",
+                    "services.nlp.semantic_retrieval._get_embedding_model",
                     return_value=OrthogonalSimilarityModel(),
                 ):
                     result = calculate_hybrid_match_score(
@@ -1190,7 +1190,7 @@ class EvidenceRuleTests(unittest.TestCase):
             def encode(self, texts, **kwargs):
                 return np.tile(np.array([[1.0, 0.0]]), (len(texts), 1))
 
-        with patch("services.nlp.evidence._get_embedding_model", return_value=ZeroSimilarityModel()):
+        with patch("services.nlp.semantic_retrieval._get_embedding_model", return_value=ZeroSimilarityModel()):
             retrieved, _ = _retrieve_evidence(requirements, evidence_items)
 
         retrieved_ids = [item["id"] for item in retrieved[0]]

@@ -3,15 +3,24 @@
 The modules are loaded together so each stage can reuse the same helper/configuration
 namespace. Public and private symbols are exported to preserve the original service API.
 """
-from . import core, document_processing, job_analysis, cv_parsing
-from . import cv_extraction, evidence, assessment, scoring, bias
+from . import core, document_processing, job_analysis
+from . import cv_skills, cv_experience, cv_projects, cv_education, cv_parsing
+from . import cv_extraction, cv_evidence, support_rules, semantic_retrieval, evidence
+from . import assessment, scoring, bias
 
 _modules = (
     core,
     document_processing,
     job_analysis,
+    cv_skills,
+    cv_experience,
+    cv_projects,
+    cv_education,
     cv_parsing,
     cv_extraction,
+    cv_evidence,
+    support_rules,
+    semantic_retrieval,
     evidence,
     assessment,
     scoring,

@@ -135,7 +135,10 @@ def show_bias_screening(report: dict[str, Any] | None) -> None:
         for warning in warnings:
             st.warning(warning)
     else:
-        st.success("No configured textual indicators were detected.")
+        st.info(
+            "No configured textual indicators were detected. This does not establish that the "
+            "resume or the matching algorithm is free from bias."
+        )
 
     note = report.get("scope_note")
     recommendation = report.get("recommendation")

@@ -121,7 +121,7 @@ def upload_cv(
             email=candidate_info["email"],
             phone=candidate_info["phone"],
             # Keep paths relative to the backend directory for portability.
-            file_path=str(file_path.relative_to(UPLOAD_DIR.parent)),
+            file_path=str(file_path),
             parsed_text=cv_text,
         )
         db.add(db_candidate)

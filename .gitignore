@@ -1,7 +1,17 @@
-backend/venv*/
-backend/.venv/
-backend/.env
-**/__pycache__/
+# Python
+__pycache__/
 *.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+*.log
+
+# Local resume uploads and generated data
 backend/uploaded_cvs/*
 !backend/uploaded_cvs/.gitkeep
+
+# Local frontend and editor files
+.streamlit/
+.vscode/
+.idea/

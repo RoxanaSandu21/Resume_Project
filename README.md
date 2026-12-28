@@ -2,68 +2,109 @@
 
 A local research prototype built with FastAPI, Streamlit, PostgreSQL, Ollama, and Sentence Transformers.
 
+## Project structure
+
+```text
+backend/
+  main.py                  FastAPI application entry point
+  routers/
+    jobs.py                Job-posting management endpoints
+    resumes.py             Resume upload and evaluation endpoint
+    leaderboard.py         Candidate leaderboard and deletion endpoints
+  services/
+    nlp_service.py         Backwards-compatible NLP import facade
+    nlp/
+      core.py              Configuration, schemas, Ollama client, shared helpers
+      document_processing.py
+      job_analysis.py
+      cv_parsing.py
+      cv_extraction.py
+      evidence.py
+      assessment.py
+      scoring.py
+      bias.py
+  tests/
+    test_evidence_rules.py
+frontend/
+  app.py                   Streamlit application entry point
+  api_client.py            FastAPI HTTP client
+  ui/
+    components.py          Metrics, evidence, bias, and extracted-CV views
+    pages/
+      manage_jobs.py
+      evaluate_candidates.py
+```
+
+The modular NLP package preserves the existing `services.nlp_service` import path, so the API and existing callers do not need to know about the internal module layout.
+
 ## 1. Prerequisites
 
 - Python 3.12
-- PostgreSQL running locally, with an empty database created for this project
+- PostgreSQL running locally, with a database created for this project
 - Ollama installed and running
 - Optional: Tesseract OCR installed and available on `PATH`. It is used only as a fallback when a project heading appears truncated in otherwise selectable PDF text; normal text extraction does not require it.
 - The local model downloaded:
+
   ```powershell
   ollama pull qwen2.5:7b-instruct
   ```
 
 The first request can be slow while the local model and embedding model load. Resume processing is synchronous in this prototype.
 
-## 2. Configure the backend
+## 2. Configure and run the backend
 
-Open PowerShell in the project folder:
+From the project folder:
 
 ```powershell
 cd backend
 python -m venv venv
-.\venv\Scripts\Activate.ps1
+.\\venv\\Scripts\\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Edit `backend/.env` and set `DATABASE_URL` to your local PostgreSQL database. Do not commit `.env` or place real credentials in Git.
+Set `DATABASE_URL` in `backend/.env`. Do not commit `.env` or real credentials.
 
-Start the backend from the `backend` directory, with its virtual environment activated:
+Start FastAPI from the `backend` directory:
 
 ```powershell
 uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Keep this terminal open. Check the API in a browser at:
+Useful endpoints:
 
-- http://127.0.0.1:8000/health/
-- http://127.0.0.1:8000/docs
+- `http://127.0.0.1:8000/health/`
+- `http://127.0.0.1:8000/docs`
+- `http://127.0.0.1:8000/diagnostics/ollama-generation/`
 
-The health endpoint confirms FastAPI is running. It does not prove PostgreSQL or Ollama are ready.
+## 3. Run the Streamlit frontend
 
-## 3. Start the Streamlit frontend
-
-Open a second PowerShell terminal:
+Open a second terminal:
 
 ```powershell
 cd frontend
-..\backend\venv\Scripts\Activate.ps1
+..\\backend\\venv\\Scripts\\Activate.ps1
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Keep both the backend and frontend terminals open. Open the Streamlit URL printed in the second terminal (usually http://localhost:8501).
+The interface has two pages: **Manage Job Postings** and **Evaluate Candidates**. The evaluation page shows score and evidence-coverage metrics, requirement-level explanations and source excerpts, bias-screening limitations, extracted CV sections, and a per-job candidate leaderboard.
 
-## 4. Troubleshooting
+## 4. Run tests
 
-- **Connection refused at 127.0.0.1:8000:** the backend is not running or failed during startup. Start it in the first terminal and read its error output.
-- **Database connection error:** check PostgreSQL, the database name, and `DATABASE_URL` in `backend/.env`.
-- **Ollama connection/model error:** start Ollama and run `ollama list` to confirm `qwen2.5:7b-instruct` is installed.
-- **Resume processing is slow:** first-time model downloads/loading and CPU inference can take several minutes. Watch the backend terminal; it logs the current processing stage.
-- **Scanned PDF:** the optional OCR fallback only attempts to restore a suspiciously truncated project heading. Fully scanned/image-only resumes still need a complete OCR pass before they can be processed. If a project heading remains truncated and the backend logs that OCR is unavailable, install Tesseract and ensure `tesseract.exe` is on `PATH`.
+From the project folder:
 
-## 5. Research limitations
+```powershell
+cd backend
+python -m unittest discover -s tests -p "test_*.py" -v
+```
 
-The compatibility score is an experimental, weighted assessment of extracted job requirements against resume evidence. It is not a calibrated probability of hiring success. Evaluate it against human-labeled resume/job pairs. The current bias module only flags a small number of textual proxy indicators; it is not a complete fairness audit.
+## 5. Data-management endpoints
+
+- `DELETE /jobs/{job_id}/` removes a job posting and its evaluations, while preserving candidate records and uploaded files.
+- `DELETE /candidates/{candidate_id}/` removes a candidate, all of their evaluations, and the uploaded PDF stored inside the application's upload directory.
+
+## 6. Research limitations
+
+The compatibility score is an experimental, weighted assessment of extracted job requirements against resume evidence. It is not a calibrated probability of hiring success. Evaluate it against human-labelled resume/job pairs. The current bias module only flags a small number of textual proxy indicators; it is not a complete fairness audit.

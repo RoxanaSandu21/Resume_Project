@@ -17,9 +17,16 @@ backend/
       core.py              Configuration, schemas, Ollama client, shared helpers
       document_processing.py
       job_analysis.py
-      cv_parsing.py
+      cv_skills.py
+      cv_experience.py
+      cv_projects.py
+      cv_education.py
+      cv_parsing.py          CV parser compatibility facade
       cv_extraction.py
-      evidence.py
+      cv_evidence.py
+      support_rules.py
+      semantic_retrieval.py
+      evidence.py            evidence compatibility facade
       assessment.py
       scoring.py
       bias.py
@@ -58,7 +65,7 @@ From the project folder:
 ```powershell
 cd backend
 python -m venv venv
-.\\venv\\Scripts\\Activate.ps1
+.\venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 Copy-Item .env.example .env
@@ -84,7 +91,7 @@ Open a second terminal:
 
 ```powershell
 cd frontend
-..\\backend\\venv\\Scripts\\Activate.ps1
+..\backend\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 streamlit run app.py
 ```

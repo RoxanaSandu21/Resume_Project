@@ -28,14 +28,14 @@ def _show_backend_processing_help() -> None:
     )
 
 
-def _render_upload_form(jobs: list[dict[str, Any]]) -> None:
+def _render_upload_form(jobs: list[dict[str, Any]]) -> int:
     st.header("📂 Resume Upload and Compatibility Analysis")
 
     job_labels = {
         f"{job.get('title', 'Untitled job')} (ID: {job['id']})": job["id"]
         for job in jobs
     }
-    selected_label = st.selectbox("Target job", list(job_labels))
+    selected_label = st.selectbox("Target job", list(job_labels), key="target_job_select")
     selected_job_id = job_labels[selected_label]
 
     uploaded_file = st.file_uploader(
@@ -46,7 +46,7 @@ def _render_upload_form(jobs: list[dict[str, Any]]) -> None:
     _show_backend_processing_help()
 
     if uploaded_file is None:
-        return
+        return selected_job_id
 
     if st.button("Process and evaluate resume", type="primary", use_container_width=True):
         files = {
@@ -122,6 +122,8 @@ def _render_upload_form(jobs: list[dict[str, Any]]) -> None:
             st.error(f"Resume-processing request failed: {exc}")
         except Exception as exc:
             st.error(f"Unexpected error while processing the resume: {exc}")
+
+    return selected_job_id
 
 
 def _render_leaderboard(job_id: int) -> None:
@@ -204,16 +206,5 @@ def render() -> None:
         st.info("Create a job posting under **Manage Job Postings** before uploading resumes.")
         return
 
-    job_labels = {
-        f"{job.get('title', 'Untitled job')} (ID: {job['id']})": job["id"]
-        for job in jobs
-    }
-    selected_label = st.selectbox(
-        "Select a job for the leaderboard",
-        list(job_labels),
-        key="leaderboard_job_select",
-    )
-    selected_job_id = job_labels[selected_label]
-
-    _render_upload_form(jobs)
+    selected_job_id = _render_upload_form(jobs)
     _render_leaderboard(selected_job_id)

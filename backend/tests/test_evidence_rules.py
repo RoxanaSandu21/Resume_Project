@@ -372,7 +372,7 @@ class EvidenceRuleTests(unittest.TestCase):
                     return np.tile(np.array([[1.0, 0.0]]), (len(texts), 1))
                 return np.tile(np.array([[0.0, 1.0]]), (len(texts), 1))
 
-        with patch("services.nlp_service._get_embedding_model", return_value=ZeroSimilarityModel()):
+        with patch("services.nlp.semantic_retrieval._get_embedding_model", return_value=ZeroSimilarityModel()):
             retrieved, _ = _retrieve_evidence(requirements, evidence_items)
 
         retrieved_ids = [{item["id"] for item in candidates} for candidates in retrieved]
@@ -616,15 +616,15 @@ class EvidenceRuleTests(unittest.TestCase):
         }
 
         with patch(
-            "services.nlp_service.extract_job_information",
+            "services.nlp.scoring.extract_job_information",
             return_value={"requirements": [requirement]},
         ):
             with patch(
-                "services.nlp_service._retrieve_evidence",
+                "services.nlp.scoring._retrieve_evidence",
                 return_value=([[project_evidence]], [0.8]),
             ):
                 with patch(
-                    "services.nlp_service._llm_assess_requirements",
+                    "services.nlp.scoring._llm_assess_requirements",
                     return_value={
                         0: {
                             "requirement_index": 0,
@@ -780,7 +780,7 @@ class EvidenceRuleTests(unittest.TestCase):
                     return np.tile(np.array([[1.0, 0.0]]), (len(texts), 1))
                 return np.tile(np.array([[0.0, 1.0]]), (len(texts), 1))
 
-        with patch("services.nlp_service._get_embedding_model", return_value=ZeroSimilarityModel()):
+        with patch("services.nlp.semantic_retrieval._get_embedding_model", return_value=ZeroSimilarityModel()):
             retrieved, _ = _retrieve_evidence(requirements, evidence_items)
 
         self.assertEqual([item["id"] for item in retrieved[0]], ["E11"])
@@ -881,12 +881,12 @@ class EvidenceRuleTests(unittest.TestCase):
                 return np.tile(np.array([vector]), (len(texts), 1))
 
         with patch(
-            "services.nlp_service.extract_job_information",
+            "services.nlp.scoring.extract_job_information",
             return_value={"requirements": requirements},
         ):
-            with patch("services.nlp_service._llm_assess_requirements", return_value={}):
+            with patch("services.nlp.scoring._llm_assess_requirements", return_value={}):
                 with patch(
-                    "services.nlp_service._get_embedding_model",
+                    "services.nlp.semantic_retrieval._get_embedding_model",
                     return_value=OrthogonalSimilarityModel(),
                 ):
                     result = calculate_hybrid_match_score(
@@ -1037,7 +1037,7 @@ class EvidenceRuleTests(unittest.TestCase):
             ]
         )
 
-        with patch("services.nlp_service._ollama_extract", return_value=fake_result) as ollama_call:
+        with patch("services.nlp.assessment._ollama_extract", return_value=fake_result) as ollama_call:
             result = _llm_assess_requirements([requirement], [[evidence]])
 
         prompt = ollama_call.call_args.args[2]
@@ -1072,7 +1072,7 @@ class EvidenceRuleTests(unittest.TestCase):
         )
 
         try:
-            with patch("services.nlp_service._ollama_extract", return_value=fake_extraction) as ollama_call:
+            with patch("services.nlp.cv_extraction._ollama_extract", return_value=fake_extraction) as ollama_call:
                 first = extract_cv_information("Skills: Python")
                 first["skills"].clear()
                 second = extract_cv_information("Skills: Python")
@@ -1190,7 +1190,7 @@ class EvidenceRuleTests(unittest.TestCase):
             def encode(self, texts, **kwargs):
                 return np.tile(np.array([[1.0, 0.0]]), (len(texts), 1))
 
-        with patch("services.nlp_service._get_embedding_model", return_value=ZeroSimilarityModel()):
+        with patch("services.nlp.semantic_retrieval._get_embedding_model", return_value=ZeroSimilarityModel()):
             retrieved, _ = _retrieve_evidence(requirements, evidence_items)
 
         retrieved_ids = [item["id"] for item in retrieved[0]]
@@ -1242,19 +1242,19 @@ class EvidenceRuleTests(unittest.TestCase):
         }
         with ExitStack() as stack:
             stack.enter_context(patch(
-                "services.nlp_service.extract_job_information",
+                "services.nlp.scoring.extract_job_information",
                 return_value={"requirements": [requirement]},
             ))
             stack.enter_context(patch(
-                "services.nlp_service._build_cv_evidence",
+                "services.nlp.scoring._build_cv_evidence",
                 return_value=[evidence],
             ))
             stack.enter_context(patch(
-                "services.nlp_service._retrieve_evidence",
+                "services.nlp.scoring._retrieve_evidence",
                 return_value=([[evidence]], [0.12]),
             ))
             stack.enter_context(patch(
-                "services.nlp_service._llm_assess_requirements",
+                "services.nlp.scoring._llm_assess_requirements",
                 return_value={
                     0: {
                         "requirement_index": 0,
@@ -1473,19 +1473,19 @@ class EvidenceRuleTests(unittest.TestCase):
         }
         with ExitStack() as stack:
             stack.enter_context(patch(
-                "services.nlp_service.extract_job_information",
+                "services.nlp.scoring.extract_job_information",
                 return_value={"requirements": [requirement]},
             ))
             stack.enter_context(patch(
-                "services.nlp_service._build_cv_evidence",
+                "services.nlp.scoring._build_cv_evidence",
                 return_value=[evidence],
             ))
             stack.enter_context(patch(
-                "services.nlp_service._retrieve_evidence",
+                "services.nlp.scoring._retrieve_evidence",
                 return_value=([[evidence]], [0.82]),
             ))
             stack.enter_context(patch(
-                "services.nlp_service._llm_assess_requirements",
+                "services.nlp.scoring._llm_assess_requirements",
                 return_value=llm_assessment,
             ))
             result = calculate_hybrid_match_score(
@@ -1531,7 +1531,7 @@ class EvidenceRuleTests(unittest.TestCase):
         )
         _extract_cv_cached.cache_clear()
         try:
-            with patch("services.nlp_service._ollama_extract", return_value=extraction):
+            with patch("services.nlp.cv_extraction._ollama_extract", return_value=extraction):
                 result = extract_cv_information(source)
             responsibilities = result["experience"][0]["responsibilities"]
             self.assertEqual(responsibilities, [full_duty])
@@ -1564,19 +1564,19 @@ class EvidenceRuleTests(unittest.TestCase):
         }
         with ExitStack() as stack:
             stack.enter_context(patch(
-                "services.nlp_service.extract_job_information",
+                "services.nlp.scoring.extract_job_information",
                 return_value={"requirements": [requirement]},
             ))
             stack.enter_context(patch(
-                "services.nlp_service._build_cv_evidence",
+                "services.nlp.scoring._build_cv_evidence",
                 return_value=[evidence],
             ))
             stack.enter_context(patch(
-                "services.nlp_service._retrieve_evidence",
+                "services.nlp.scoring._retrieve_evidence",
                 return_value=([[evidence]], [0.82]),
             ))
             stack.enter_context(patch(
-                "services.nlp_service._llm_assess_requirements",
+                "services.nlp.scoring._llm_assess_requirements",
                 return_value=llm_assessment,
             ))
             result = calculate_hybrid_match_score(
